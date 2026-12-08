@@ -1,0 +1,48 @@
+const mongoose = require('mongoose')
+
+const EmployeeSchema = new Schema(
+{
+    fullName: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 3,
+      maxlength: 50
+    },
+
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true
+    },
+
+    password: {
+      type: String,
+      required: true,
+      minlength: 8
+    },
+
+    role: {
+      type: String,
+      enum: ["EMPLOYEE"],
+      default: "EMPLOYEE"
+    },
+
+    managerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Manager",
+      required: true
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true
+    }
+},
+{
+    timestamps: true
+})
+
+module.exports = mongoose.model("Employees", EmployeeSchema)
