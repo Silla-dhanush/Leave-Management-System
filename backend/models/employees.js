@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-const EmployeeSchema = new Schema(
+const EmployeeSchema = new mongoose.Schema(
 {
     fullName: {
       type: String,
@@ -26,14 +26,14 @@ const EmployeeSchema = new Schema(
 
     role: {
       type: String,
-      enum: ["EMPLOYEE"],
+      enum: ["EMPLOYEE", "MANAGER"],
       default: "EMPLOYEE"
     },
 
     managerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Manager",
-      required: true
+      required: false
     },
 
     isActive: {
