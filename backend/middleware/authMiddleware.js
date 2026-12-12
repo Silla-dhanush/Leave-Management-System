@@ -27,19 +27,29 @@ const validateUser = (req, res, next) => {
     next();
 }
 
-const protect = (req, res, next) => {
-    const authHeader = req.headers.authorization;
+const protect = async (req, res, next) => {
+    
 
-    if(!authHeader || !authHeader.startsWith('Bearer ')){
+    const token = req.cookies?.token || req.headers.authorization;
+
+    if(!token && !req.headers.authorization){
         return res.status(401).json({
-            message: "Not Authorized"
+            message : "Not authorized"
         })
     }
 
-    const token = authHeader.split(" ")[1]
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-    
+    if(!decoded.jti){
+        const revokedToken = await RevokedToken.exist()
+        if(revokedToken){
+            return res.status(401).json({
+                message: "Token invalid"
+            })
+        }
+    }
+
+    next()
 }
 
 module.exports = {validateUser, protect};

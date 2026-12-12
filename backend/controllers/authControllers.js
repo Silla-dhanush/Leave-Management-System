@@ -1,8 +1,19 @@
 const jwt = require('jsonwebtoken');
+const cookie = require('cookie-parser')
+const createAuditLog = require('../services/auditLogService');
 
 const User = require("../models/employees")
 const mongoose = require('mongoose')
 const authService = require('../services/userServices')
+
+const sendTokenCookie = (res, token) => {
+    res.cookie('token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV == 'production',
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000
+    })
+}
 
 const register = async (req, res) => {
 
@@ -64,6 +75,14 @@ const register = async (req, res) => {
 
         await newUser.save();
 
+        await createAuditLog(
+            newUser._id,
+            'USER_REGISTERED',
+            'Employee',
+            newUser._id,
+            'Employee registered successfully'
+        );
+
         return res.status(200).json({
             message: "user register succesfully"
         })
@@ -88,7 +107,12 @@ const login = async (req, res) => {
             })
         }
 
-        const user = await authService.loginUser({email, password});
+        const user = await authService.loginUser({ email, password });
+
+        console.log("User found:", user);
+    console.log("isActive value:", user.isActive);
+    console.log("isActive type:", typeof user.isActive);
+
 
         if (!user) {
             return res.status(403).json({
@@ -106,6 +130,16 @@ const login = async (req, res) => {
                 expiresIn: process.env.JWT_EXPIRES_IN
             }
         )
+
+        sendTokenCookie(res, token);
+
+        await createAuditLog(
+            employee._id,
+            'USER_LOGIN',
+            'Employee',
+            employee._id,
+            'Employee logged in successfully'
+        );
 
         return res.status(200).json({
             message: "Login successful",
