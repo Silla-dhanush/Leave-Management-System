@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 
 const EmployeeSchema = new mongoose.Schema(
-{
+  {
     fullName: {
       type: String,
       required: true,
@@ -40,9 +40,9 @@ const EmployeeSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     }
-},
-{
+  },
+  {
     timestamps: true
-})
+  })
 
 module.exports = mongoose.model("Employees", EmployeeSchema)

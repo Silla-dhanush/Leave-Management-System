@@ -3,17 +3,21 @@ const dotenv = require('dotenv')
 const connectDb = require("./config/db")
 const authRoutes = require('./routes/authRoute')
 const leaveRoutes = require('./routes/leaveRote')
+const cookieParser = require('cookie-parser')
+const auditLogRoute = require('./routes/auditLogRoute');
 
 const app = express()
 dotenv.config()
 
 app.use(express.json())
 
-// connectDb()
+app.use(cookieParser())
 
 app.use('/api/auth', authRoutes)
 
 app.use('/api/leaves', leaveRoutes)
+
+app.use('/api/auditlogs', auditLogRoute);
 
 app.get('/health', (req, res) => {
     console.log("server should be start")
