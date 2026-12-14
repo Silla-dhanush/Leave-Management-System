@@ -19,7 +19,7 @@ const register = async (req, res) => {
 
     try {
 
-        const { fullName, email, password, role } = req.body
+        const { fullName, email, password, role, managerId } = req.body
 
         if (!fullName || !email || !password || !role) {
 
@@ -95,24 +95,18 @@ const register = async (req, res) => {
     }
 }
 
+
 const login = async (req, res) => {
-
     try {
-
-        const { email, password } = req.body
+        const { email, password } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({
-                message: "enter the details of an required fields"
-            })
+                message: "Enter all required fields"
+            });
         }
 
         const user = await authService.loginUser({ email, password });
-
-        console.log("User found:", user);
-    console.log("isActive value:", user.isActive);
-    console.log("isActive type:", typeof user.isActive);
-
 
         if (!user) {
             return res.status(403).json({
@@ -129,15 +123,19 @@ const login = async (req, res) => {
             {
                 expiresIn: process.env.JWT_EXPIRES_IN
             }
-        )
+        );
+
+        console.log("Token generated:", !!token);
+        console.log("JWT secret loaded:", !!process.env.JWT_SECRET);
+        console.log("JWT expiry:", process.env.JWT_EXPIRES_IN);
 
         sendTokenCookie(res, token);
 
         await createAuditLog(
-            employee._id,
+            user._id,
             'USER_LOGIN',
             'Employee',
-            employee._id,
+            user._id,
             'Employee logged in successfully'
         );
 
@@ -151,13 +149,13 @@ const login = async (req, res) => {
                 role: user.role
             }
         });
-    } catch (error) {
 
+    } catch (error) {
         return res.status(500).json({
             message: "Login failed",
             error: error.message
         });
     }
-}
+};
 
-module.exports = { register, login }
+module.exports = { register, login };

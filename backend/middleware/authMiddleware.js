@@ -27,29 +27,34 @@ const validateUser = (req, res, next) => {
     next();
 }
 
+
 const protect = async (req, res, next) => {
-    
+    try {
+        const authHeader = req.headers.authorization;
 
-    const token = req.cookies?.token || req.headers.authorization;
+        const token = req.cookies?.token ||
+            (authHeader && authHeader.startsWith('Bearer ')
+                ? authHeader.split(' ')[1]
+                : null);
 
-    if(!token && !req.headers.authorization){
-        return res.status(401).json({
-            message : "Not authorized"
-        })
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-    if(!decoded.jti){
-        const revokedToken = await RevokedToken.exist()
-        if(revokedToken){
+        if (!token) {
             return res.status(401).json({
-                message: "Token invalid"
-            })
+                message: "Not authorized"
+            });
         }
-    }
 
-    next()
-}
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.user = decoded;
+
+        next();
+
+    } catch (error) {
+        return res.status(401).json({
+            message: "Invalid or expired token"
+        });
+    }
+};
+
 
 module.exports = {validateUser, protect};
