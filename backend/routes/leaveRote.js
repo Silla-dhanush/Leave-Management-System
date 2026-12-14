@@ -1,14 +1,26 @@
-const express = require('express')
 
-const router = express.Router()
+const express = require('express');
+const router = express.Router();
 
-const { protect } = require('../middleware/authMiddleware')
+const {
+    applyLeave,
+    getMyLeaves,
+    getLeaveById,
+    cancelLeave
+} = require('../controllers/leaveControllers');
 
-router.get('/dashboard', protect, (req, res) => {
-    return res.status(200).json({
-        message: "welcome to the dahboard",
-        user: req.user
-    })
-})
+const { protect } = require('../middleware/authMiddleware');
 
-module.exports = router
+// Apply for leave
+router.post('/', protect, applyLeave);
+
+// Get employee leaves
+router.get('/my-leaves', protect, getMyLeaves);
+
+// Get single leave
+router.get('/:id', protect, getLeaveById);
+
+// Cancel leave
+router.patch('/:id/cancel', protect, cancelLeave);
+
+module.exports = router;

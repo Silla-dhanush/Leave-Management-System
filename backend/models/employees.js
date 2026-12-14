@@ -39,7 +39,15 @@ const EmployeeSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true
-    }
+    },
+
+    leaveBalance: {
+      type: Number,
+      required: true,
+      default: () => Number(process.env.INITIAL_LEAVE_BALANCE || 20),
+      min: 0
+    },
+
   },
   {
     timestamps: true
