@@ -5,9 +5,15 @@ const authRoutes = require('./routes/authRoute')
 const leaveRoutes = require('./routes/leaveRote')
 const cookieParser = require('cookie-parser')
 const auditLogRoute = require('./routes/auditLogRoute');
+const cors = require("cors");
 
 const app = express()
 dotenv.config()
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
 
 app.use(express.json())
 
